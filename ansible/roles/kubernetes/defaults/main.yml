@@ -1,2 +1,12 @@
 ---
 project_name: "kubernetes"
+
+# CNI 插件目录与需要补齐的基础插件（k3s 内置多合一 cni 二进制）
+cni_bin_dir: "/opt/cni/bin"
+cni_base_plugins:
+  - loopback
+  - portmap
+  - host-local
+  - bridge
+  - bandwidth
+  - firewall
