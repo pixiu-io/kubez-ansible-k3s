@@ -125,69 +125,6 @@ ca_certificate_validity_period: ""
 # Arbitrary unique number from 0..255
 #keepalived_virtual_router_id: "68"
 
-#############################
-# Pixiu-localstorage Options
-#############################
-#enable_pixiu_localstorage: "no"
-
-###############
-# Helm Options
-###############
-#enable_helm: "yes"
-
-# v3.5.2 and v3.9.0 is available, default is v3.9.0
-#helm_release: v3.9.0
-#helm_image: "ccr.ccs.tencentyun.com/pixiucloud/helm-toolbox:{{ helm_release }}"
-
-########################
-# Elasticsearch Options
-########################
-# The Fluentd, elasticsearch, and kibana will be installed when enabled.
-#enable_elasticsearch: "no"
-#elasticsearch_name: elasticsearch
-#elasticsearch_namespace: "{{ kubez_namespace }}"
-#elasticsearch_chart_version: 8.5.1
-
-# 生产环境推荐 3 副本
-#elasticsearch_replicas: 1
-# 生产环境至少为 2 节点
-#minimum_master_nodes: 1
-
-###################
-# Filebeat Options
-###################
-#enable_filebeat: "no"
-#filebeat_name: filebeat
-#filebeat_namespace: "{{ kubez_namespace }}"
-#filebeat_chart_version: 8.5.1
-
-#################
-# Kibana Options
-#################
-#enable_kibana: "no"
-#kibana_name: kibana
-#kibana_namespace: "{{ kubez_namespace }}"
-#kibana_chart_version: 8.5.1
-#kibana_replicas: 1
-
-##################
-# Fluentd Options
-##################
-#enable_fluentd: "no"
-#fluentd_name: fluentd
-#fluentd_namespace: "{{ kubez_namespace }}"
-#fluentd_chart_version: 0.3.9
-
-#########################
-# metrics-scraper Options
-#########################
-#enable_metrics_scraper: "yes"
-
-###########################
-# pixiu-autoscaler Options
-###########################
-#enable_pixiu_autoscaler: "yes"
-
 #######################
 # Metrics Server Options
 #######################
