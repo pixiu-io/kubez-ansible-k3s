@@ -7,8 +7,8 @@
 REPO=pixiu-io
 # 源码仓库名（与 REPO 一起组成下载路径）
 KUBEZ_REPO=kubez-ansible-k3s
-# 选择需要安装的分支，默认 main 分支
-BRANCH=main
+# 选择需要安装的分支，默认 master 分支
+BRANCH=master
 
 TARGET=${KUBEZ_REPO}-${BRANCH//\//-}
 
