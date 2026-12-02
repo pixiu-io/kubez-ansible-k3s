@@ -15,13 +15,6 @@
 
 网络插件通过 `/etc/kubez/globals.yml` 的 `cni` 指定，支持 `flannel`、`calico`、`cilium`，默认 `calico`。
 
-## 集群指南
-
-- [单节点集群](docs/install/all-in-one.md)
-- [多节点集群](docs/install/multinode.md)
-- [扩容](docs/install/expansion.md)
-- [销毁](docs/install/destroy.md)
-
 ## 学习分享
 
 - [go-learning](https://github.com/caoyingjunz/go-learning)
