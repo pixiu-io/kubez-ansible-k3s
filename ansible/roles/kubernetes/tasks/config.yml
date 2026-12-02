@@ -20,6 +20,11 @@
 - name: Deploy k3s agents
   include_tasks: k3s-agent.yml
 
+# k3s 禁用内置 flannel 后，containerd 的 CNI 目录不会自动指向内置插件，
+# 需在集群启动后补齐 loopback 等基础插件，否则 Pod 卡在 CreatingSandbox
+- name: Install the base CNI plugins
+  include_tasks: cni-plugins.yml
+
 - name: Remove taints from control plane nodes
   include_tasks: taint.yml
 

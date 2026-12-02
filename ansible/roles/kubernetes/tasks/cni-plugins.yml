@@ -1,0 +1,46 @@
+---
+# k3s 以 flannel-backend: none 运行时，不会把 containerd 的 CNI 插件目录指向
+# 内置插件目录，containerd 回退到默认的 /opt/cni/bin。而 kubez-ansible 安装的
+# CNI（flannel/calico/cilium）只往该目录放自己的插件，缺少 loopback / portmap /
+# host-local 等基础插件，Pod 会卡在 CreatingSandbox：
+#   failed to find plugin "loopback" in path [/opt/cni/bin]
+# 这里把 k3s 自带的多合一 cni 二进制及其基础插件软链补齐到 /opt/cni/bin。
+- name: Locate the k3s bundled CNI binary
+  become: true
+  stat:
+    path: "{{ k3s_data_dir }}/data/current/bin/cni"
+  register: k3s_cni_binary
+  when: inventory_hostname in groups['kubernetes']
+
+- name: Ensure the CNI binary directory exists
+  become: true
+  file:
+    path: "{{ cni_bin_dir }}"
+    state: directory
+    mode: "0755"
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - k3s_cni_binary.stat.exists
+
+- name: Install the k3s bundled CNI binary into the CNI directory
+  become: true
+  copy:
+    src: "{{ k3s_data_dir }}/data/current/bin/cni"
+    dest: "{{ cni_bin_dir }}/cni"
+    remote_src: yes
+    mode: "0755"
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - k3s_cni_binary.stat.exists
+
+- name: Link base CNI plugins to the bundled cni binary
+  become: true
+  file:
+    src: "{{ cni_bin_dir }}/cni"
+    dest: "{{ cni_bin_dir }}/{{ item }}"
+    state: link
+    force: yes
+  loop: "{{ cni_base_plugins }}"
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - k3s_cni_binary.stat.exists

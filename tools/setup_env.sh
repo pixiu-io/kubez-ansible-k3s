@@ -4,11 +4,13 @@
 #
 # This script is intended to be used for install kubernetes env.
 
-REPO=gopixiu-io
-# 选择需要安装的分支，默认 master 分支
-BRANCH=master
+REPO=pixiu-io
+# 源码仓库名（与 REPO 一起组成下载路径）
+KUBEZ_REPO=kubez-ansible-k3s
+# 选择需要安装的分支，默认 main 分支
+BRANCH=main
 
-TARGET=kubez-ansible-${BRANCH//\//-}
+TARGET=${KUBEZ_REPO}-${BRANCH//\//-}
 
 function _is_distro {
     if [[ -z "$DISTRO" ]]; then
@@ -219,12 +221,19 @@ function install_ansible {
 }
 
 function download_kubez_ansible {
-    curl https://codeload.github.com/${REPO}/kubez-ansible/zip/refs/heads/${BRANCH} -o ${TARGET}.zip
-    if [ $? -ne 0 ]; then
+    local url="https://codeload.github.com/${REPO}/${KUBEZ_REPO}/zip/refs/heads/${BRANCH}"
+    # -f 让 4xx/5xx（如分支/仓库不存在）直接失败，避免把错误页当成 zip 存下来
+    if ! curl -fsSL "$url" -o "${TARGET}.zip"; then
+        echo "Failed to download ${REPO}/${KUBEZ_REPO}@${BRANCH} from $url" 1>&2
+        rm -f "${TARGET}.zip"
         exit 1
     fi
 
-    unzip -q ${TARGET}.zip && mv ${TARGET} /tmp/kubez-ansible && git init /tmp/kubez-ansible
+    if ! unzip -q "${TARGET}.zip"; then
+        echo "Failed to unzip ${TARGET}.zip" 1>&2
+        exit 1
+    fi
+    mv "${TARGET}" /tmp/kubez-ansible && git init /tmp/kubez-ansible
 }
 
 function install_kubez_ansible {
