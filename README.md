@@ -18,7 +18,6 @@
 ## 学习分享
 
 - [go-learning](https://github.com/caoyingjunz/go-learning)
-- [bilibili 视频](https://www.bilibili.com/video/BV1L84y1h7LE/)
 
 ## 沟通交流
 
