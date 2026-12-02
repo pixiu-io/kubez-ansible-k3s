@@ -7,9 +7,9 @@
 
 ## 项目介绍
 
-从本版本起，部署后端由 kubeadm 切换为 k3s；`kubez-ansible` 子命令与 `/etc/kubez/globals.yml` 入参保持不变，仅内部部署任务改为 k3s 语义。
+面向 k3s 集群部署定制。
 
-已在 Rocky 8.5+、AlmaLinux 9.0+、Debian 11+、Ubuntu 20.04+、openEuler 22.03+、Kylin V10+ 上验证。
+其它部署后端（kubeadm）请使用上游项目：[pixiu-io/kubez-ansible](https://github.com/pixiu-io/kubez-ansible)。
 
 ## 配置项
 
