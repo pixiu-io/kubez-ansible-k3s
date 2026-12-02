@@ -11,6 +11,12 @@
 
 其它部署后端（kubeadm）请使用上游项目：[pixiu-io/kubez-ansible](https://github.com/pixiu-io/kubez-ansible)。
 
+## 镜像列表
+
+当前构建并推送多架构镜像（amd64 / arm64）：
+
+- `crpi-0ecikjs9ylb2hqyo.cn-hangzhou.personal.cr.aliyuncs.com/pixiu-public/kubez-ansible:v3.0.4-k3s`
+
 ## 配置项
 
 网络插件通过 `/etc/kubez/globals.yml` 的 `cni` 指定，支持 `flannel`、`calico`、`cilium`，默认 `calico`。
