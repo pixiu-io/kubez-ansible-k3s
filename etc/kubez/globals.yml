@@ -129,3 +129,19 @@ ca_certificate_validity_period: ""
 # Metrics Server Options
 #######################
 #enable_metrics_server: "yes"
+
+#######################
+# Helm-toolbox Options
+#######################
+# helm-toolbox 提供集群内 helm 二进制与 helm-apply 图表安装通道，默认不安装。
+# 仅在需要安装 enable_charts 应用（elasticsearch/kibana/filebeat/fluentd 等）时开启
+#enable_helm: "no"
+
+#######################
+# Registry Mirror Options
+#######################
+# docker.io 等仓库的镜像加速地址（渲染到 /etc/rancher/k3s/registries.yaml），k3s 首次启动生效。
+# 阿里云用户建议替换为控制台「容器镜像服务 - 镜像加速器」的账号专属地址：
+# k3s_registry_mirrors:
+#   docker.io:
+#     - "https://xxxxxx.mirror.aliyuncs.com"

@@ -118,6 +118,13 @@ k3s_binary_url: "{{ (k3s_github_base_url if k3s_download_source == 'github' else
 k3s_airgap_url: "{{ (k3s_github_base_url if k3s_download_source == 'github' else k3s_cn_base_url) }}/k3s-airgap-images-{{ k3s_arch }}.tar{{ '' if k3s_download_source == 'github' else '.gz' }}"
 # k3s 数据目录
 k3s_data_dir: "/var/lib/rancher/k3s"
+# k3s 镜像仓库加速：写入 /etc/rancher/k3s/registries.yaml，k3s 首次启动即生效。
+# 阿里云用户可在「容器镜像服务 - 镜像加速器」获取账号专属地址（形如 https://xxxxxx.mirror.aliyuncs.com）
+# 在 globals.yml 覆盖填入；阿里云官方加速器为账号专属，无法作为公共默认值，
+# 默认使用 DaoCloud 公共镜像源（阿里云 ECS 实测可用）。
+k3s_registry_mirrors:
+  docker.io:
+    - "https://docker.m.daocloud.io"
 # 禁用的 k3s 内置组件：CNI / metrics-server / local-storage 等由 kubez-ansible apply 阶段统一安装
 k3s_disable_components:
   - traefik
@@ -216,7 +223,12 @@ kube_applications:
 ###############
 # Helm Options
 ###############
-enable_helm: "yes"
+# helm-toolbox 提供集群内 helm 二进制（拷贝到 master）与 helm-apply 图表安装通道。
+# 默认关闭：所有 enable_charts 应用默认未启用，无需 helm-toolbox；
+# 且其 StatefulSet 以 hostNetwork 运行，首次 deploy 会阻塞等待 pod Ready，
+# 在小规格节点（如 2C2G）上易出现等待超时导致 deploy 卡住。
+# 需要安装 enable_charts 中的应用（elasticsearch/kibana/filebeat/fluentd 等）时再开启。
+enable_helm: "no"
 
 # v3.5.2 and v3.9.0 is available, default is v3.9.0
 helm_release: v3.9.0

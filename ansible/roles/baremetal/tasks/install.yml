@@ -62,3 +62,33 @@
     mode: "0755"
   when:
     - inventory_hostname in groups['kubernetes']
+
+# 镜像仓库加速：bootstrap 阶段写入 registries.yaml，k3s 首次启动（deploy 阶段）即生效，
+# 避免 pause/coredns 等 docker.io 镜像直接拉取超时导致节点 NotReady
+- name: Deploy the k3s registries configuration
+  become: true
+  template:
+    src: registries.yaml.j2
+    dest: /etc/rancher/k3s/registries.yaml
+    mode: "0644"
+  register: k3s_registries_result
+  when:
+    - inventory_hostname in groups['kubernetes']
+
+- name: Stat the k3s service file
+  become: true
+  stat:
+    path: /etc/systemd/system/k3s.service
+  register: k3s_service_file
+  when:
+    - inventory_hostname in groups['kubernetes']
+
+- name: Restart k3s to apply the registries configuration
+  become: true
+  service:
+    name: k3s
+    state: restarted
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - k3s_registries_result is changed
+    - k3s_service_file.stat.exists | default(false) | bool
