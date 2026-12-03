@@ -11,8 +11,8 @@
 kube_release: 1.36.2
 # 如需固定完整 k3s 版本或指定 +k3sN 后缀，可直接覆盖
 #k3s_version: "v1.36.2+k3s1"
-# k3s 下载源：github（默认，严格对应版本）| cn（rancher 国内镜像站）
-#k3s_download_source: "github"
+# k3s 下载源：cn（默认，rancher 国内镜像站）| github（严格对应版本，国内网络易超时）
+#k3s_download_source: "cn"
 
 ########################
 # Add node options
