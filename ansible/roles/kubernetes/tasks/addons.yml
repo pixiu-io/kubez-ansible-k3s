@@ -1,4 +1,16 @@
 ---
+# helm-toolbox 默认不安装（enable_helm 默认 no）：首次 deploy 不再阻塞等待其 pod Ready。
+# 仅有 enable_charts 应用被启用时才要求开启 helm-toolbox，提前报错避免 helm-apply 阶段莫名失败
+- name: Validate helm-toolbox requirement for chart applications
+  assert:
+    that: enable_helm | bool
+    fail_msg: >-
+      enable_charts 中存在启用的应用，但 enable_helm 为 no（helm-toolbox 未安装）。
+      请在 /etc/kubez/globals.yml 设置 enable_helm: "yes" 后重试。
+    success_msg: "helm-toolbox requirement check passed"
+  when:
+    - (enable_charts | selectattr('enabled') | list | length) > 0
+
 - name: Apply helm3 command immediately for master nodes(the default timeout is 600s)
   script: setup_helm.sh "{{ kubez_namespace }}"
   changed_when: false

@@ -1,0 +1,12 @@
+# 由 kubez-ansible 渲染：k3s 镜像仓库加速配置（/etc/rancher/k3s/registries.yaml）
+# 变量来源：k3s_registry_mirrors（ansible/group_vars/all.yml，可在 globals.yml 覆盖）
+{% if k3s_registry_mirrors is defined and k3s_registry_mirrors %}
+mirrors:
+{% for registry, endpoints in k3s_registry_mirrors.items() %}
+  {{ registry }}:
+    endpoint:
+{% for endpoint in endpoints %}
+      - "{{ endpoint }}"
+{% endfor %}
+{% endfor %}
+{% endif %}
