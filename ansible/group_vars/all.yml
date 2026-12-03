@@ -107,13 +107,15 @@ kubernetes_version: "v{{ kube_release }}"
 k3s_version: "v{{ kube_release }}+k3s1"
 # 二进制架构自动识别（x86_64 -> amd64, aarch64 -> arm64）
 k3s_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
-# k3s 下载源：github（严格对应版本）| cn（rancher 国内镜像站）
-k3s_download_source: "github"
+# k3s 下载源：cn（rancher 国内镜像站，默认，国内环境网络可达）| github（严格对应版本，国内网络易超时）
+k3s_download_source: "cn"
 k3s_download_timeout: 600
 k3s_github_base_url: "https://github.com/k3s-io/k3s/releases/download/{{ k3s_version }}"
-k3s_cn_base_url: "https://rancher-mirror.rancher.cn/k3s"
+# rancher 国内镜像站的版本路径用 '-' 连接（如 v1.36.2-k3s1），与 github 的 '+k3s1' 不同
+k3s_cn_base_url: "https://rancher-mirror.rancher.cn/k3s/{{ k3s_version | replace('+', '-') }}"
 k3s_binary_url: "{{ (k3s_github_base_url if k3s_download_source == 'github' else k3s_cn_base_url) }}/k3s{{ '' if k3s_arch == 'amd64' else '-' ~ k3s_arch }}"
-k3s_airgap_url: "{{ (k3s_github_base_url if k3s_download_source == 'github' else k3s_cn_base_url) }}/k3s-airgap-images-{{ k3s_arch }}.tar"
+# 离线镜像包：github 为 .tar，rancher 国内镜像站为 .tar.gz
+k3s_airgap_url: "{{ (k3s_github_base_url if k3s_download_source == 'github' else k3s_cn_base_url) }}/k3s-airgap-images-{{ k3s_arch }}.tar{{ '' if k3s_download_source == 'github' else '.gz' }}"
 # k3s 数据目录
 k3s_data_dir: "/var/lib/rancher/k3s"
 # 禁用的 k3s 内置组件：CNI / metrics-server / local-storage 等由 kubez-ansible apply 阶段统一安装
