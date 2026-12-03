@@ -125,6 +125,11 @@ k3s_data_dir: "/var/lib/rancher/k3s"
 k3s_registry_mirrors:
   docker.io:
     - "https://docker.m.daocloud.io"
+# destroy 深度清理：默认只在基础层面卸载 k3s。同节点重建集群时，残留的 CNI 网卡、
+# iptables 规则与 containerd-shim 挂载会占用 /run/k3s、/var/lib/kubelet 导致目录删不掉。
+# 设为 "yes" 时 destroy 会额外清理这些内容，适合"完全清空后重新部署"的场景。
+# 注意：iptables 清理会重置 filter/nat/mangle 三表中的自定义规则，仅在专用节点开启。
+destroy_deep_clean: "no"
 # 禁用的 k3s 内置组件：CNI / metrics-server / local-storage 等由 kubez-ansible apply 阶段统一安装
 k3s_disable_components:
   - traefik

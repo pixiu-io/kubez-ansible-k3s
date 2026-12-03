@@ -12,6 +12,29 @@
   when:
     - inventory_hostname in groups['kubernetes']
 
+- name: Kill leftover k3s runtime processes
+  become: true
+  shell: |
+    pids=$(ps -eo pid,comm | grep -E 'containerd|calico|bird|runsv' | grep -v grep | awk '{print $1}')
+    if [ -n "$pids" ]; then kill -9 $pids 2>/dev/null || true; fi
+  changed_when: false
+  failed_when: false
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - destroy_deep_clean | bool
+
+- name: Unmount leftover k3s mounts
+  become: true
+  shell: |
+    mount | grep -E '/run/k3s|/var/lib/kubelet|/var/lib/rancher/k3s|/run/calico/cgroup' \
+      | awk '{print $3}' | sort -r \
+      | while read m; do umount -l "$m" 2>/dev/null || true; done
+  changed_when: false
+  failed_when: false
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - destroy_deep_clean | bool
+
 - name: Remove k3s systemd unit files
   become: true
   file:
@@ -52,6 +75,46 @@
   when:
     - inventory_hostname in groups['kubernetes']
 
+- name: Remove CNI and calico directories
+  become: true
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/cni
+    - /var/lib/cni
+    - /var/lib/calico
+    - /etc/calico
+    - /run/calico
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - destroy_deep_clean | bool
+
+- name: Remove CNI network interfaces
+  become: true
+  shell: |
+    ip -o link show | awk -F': ' '{print $2}' | cut -d@ -f1 \
+      | grep -E '^(cali|flannel|cni|veth|vxlan|tunl)' \
+      | while read i; do ip link del "$i" 2>/dev/null || true; done
+  changed_when: false
+  failed_when: false
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - destroy_deep_clean | bool
+
+- name: Flush k3s iptables rules
+  become: true
+  shell: |
+    for t in filter nat mangle; do
+      iptables -t "$t" -F 2>/dev/null || true
+      iptables -t "$t" -X 2>/dev/null || true
+    done
+  changed_when: false
+  failed_when: false
+  when:
+    - inventory_hostname in groups['kubernetes']
+    - destroy_deep_clean | bool
+
 - name: Reload systemd after removing k3s units
   become: true
   systemd:
@@ -78,14 +141,14 @@
 - name: Print destroy results
   debug:
     msg: >-
-      The destroy process does not clean CNI configuration. To do so, you must remove /etc/cni/net.d
+      {% if destroy_deep_clean | bool %}
+      Deep clean is enabled: leftover processes, mounts, CNI config/interfaces and iptables rules have been cleaned.
 
-      The destroy process does not reset or clean up iptables rules or IPVS tables.
-      If you wish to reset iptables, you must do so manually by using the "iptables" command.
+      {% else %}
+      The destroy process does not clean CNI configuration, iptables or leftover mounts by default.
+      Set destroy_deep_clean: "yes" in globals.yml to fully wipe the node before redeploying k3s on it.
 
-      If your cluster was setup to utilize IPVS, run ipvsadm --clear (or similar)
-      to reset your system's IPVS tables.
-
+      {% endif %}
       The destroy process does not destroy haproxy and keepalived if enabled and you must stop them manually.
   connection: local
   run_once: True

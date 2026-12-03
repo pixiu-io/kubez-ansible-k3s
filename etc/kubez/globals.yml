@@ -145,3 +145,11 @@ ca_certificate_validity_period: ""
 # k3s_registry_mirrors:
 #   docker.io:
 #     - "https://xxxxxx.mirror.aliyuncs.com"
+
+#######################
+# Destroy Options
+#######################
+# 在同一节点清空后重新部署时，残留的 CNI 网卡、iptables 规则和 containerd-shim 挂载
+# 会导致目录删不掉。设为 "yes" 让 destroy 同时清理这些内容。
+# 注意：会重置 filter/nat/mangle 表的自定义规则，仅用于专用节点。
+#destroy_deep_clean: "no"
